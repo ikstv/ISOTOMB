@@ -123,6 +123,8 @@ For exact approved wording, proposal status, and open questions, use `docs/DECIS
 - Stopped-bullet blunt-wound severity scales effect strength without automatic hard-disable; local wound effects coexist with Pain, Pain suppression does not remove local wound penalties, and current wound severity controls the current functional penalty.
 - Bilateral and multiple stopped-bullet blunt-wound effects may combine, with exact stacking still open.
 
+- In-raid local wound treatment: standard trauma kits reduce severity by one step per application and can be applied repeatedly; top-tier kits fully clear one wound in a single application. Ordinary medkits restore HP without treating local wounds.
+
 For exact wording and status, see `docs/DECISIONS.md`.
 
 ## Not Yet Decided
@@ -131,7 +133,7 @@ Major unresolved areas include:
 
 - Exact Unity version and technical baseline.
 - Exact damage calibration, `k`, rounding, coverage aggregation, critical-hit, and non-bullet damage-type formulas.
-- Exact numerical body-part blunt-wound penalties, bilateral/same-function stacking, TraumaLoad thresholds, Pain coefficient p, BaseTraumaReduction balance values, treatment progression, and remaining resistance interaction.
+- Exact numerical body-part blunt-wound penalties, bilateral/same-function stacking, TraumaLoad thresholds, Pain coefficient p, BaseTraumaReduction balance values, trauma-kit item tuning, and remaining resistance interaction.
 - Exact AP values and remaining action costs.
 - Radiation/armor thresholds and formulas.
 - NPC AI priorities and phase ordering details.
@@ -168,7 +170,7 @@ These are intentional design gates, not technical failures.
 
 ## Next Recommended Task
 
-Continue Superpowers brainstorming for OQ-029 by defining qualitative local-wound treatment progression during a raid, including how treatment may reduce or clear Light, Moderate, and Severe wounds and what must remain for base recovery, without assigning final item values, AP costs, or balance numbers.
+Continue Superpowers brainstorming for OQ-035 by defining the intended availability and resource trade-offs of standard and top-tier trauma kits, without assigning final charge counts, AP/time costs, or rarity values.
 
 ## Handoff Rule
 
