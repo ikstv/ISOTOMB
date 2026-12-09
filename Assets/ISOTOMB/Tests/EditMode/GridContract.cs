@@ -15,7 +15,9 @@ namespace Isotomb.Tests
 
         public static void RejectsDiagonalWallAndOccupiedWithoutSpendingAp()
         {
-            var raid = NewRaid();
+            // The body is beyond a bend: the NPC stays put while testing collision.
+            var raid = new RaidSession(new Grid("#########", "#..R..EB#", "#.#####.#",
+                "#..C.N..#", "#S......#", "#########"));
             Check(raid.Player.Equals(At(1, 4)), "start at the second stalker entry");
             Check(!raid.TryMove(At(2, 3)), "diagonal rejected");
             Check(!raid.TryMove(At(0, 4)), "wall rejected");

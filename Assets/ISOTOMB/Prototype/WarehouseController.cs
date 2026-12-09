@@ -18,7 +18,7 @@ namespace Isotomb.Prototype
         static readonly Color Npc = new Color32(233, 137, 114, 255);
         static readonly Color Ink = new Color32(228, 237, 232, 255);
 
-        void Awake() => raid = new RaidSession(WarehouseFixture.Create());
+        void Awake() => raid = WarehouseFixture.Start();
 
         void Update()
         {
@@ -27,6 +27,8 @@ namespace Isotomb.Prototype
             else if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) Move(0, 1);
             else if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Move(-1, 0);
             else if (Input.GetKeyDown(KeyCode.Space)) EndPhase();
+            else if (Input.GetKeyDown(KeyCode.E)) SearchBody();
+            else if (Input.GetKeyDown(KeyCode.F)) TalkToNpc();
         }
 
         void Move(int dx, int dy)
@@ -39,29 +41,47 @@ namespace Isotomb.Prototype
                     : raid.Grid.TileAt(next) == Tile.Radiation ? "radiation" : "";
         }
 
-        void EndPhase() { raid.EndPlayerPhase(); message = ""; }
+        void EndPhase()
+        {
+            raid.EndPlayerPhase();
+            message = raid.GetVisibleView().SawNpcLootThisPhase ? "witness" : "";
+        }
+
+        void SearchBody()
+        {
+            if (!raid.CanInteractWith(Holder.Body)) { message = "reach"; return; }
+            message = raid.TryTakeDatapadFrom(Holder.Body) ? "recovered" : "empty";
+        }
+
+        void TalkToNpc()
+        {
+            if (!raid.CanInteractWith(Holder.Npc)) { message = "reach"; return; }
+            message = raid.TryTakeDatapadFrom(Holder.Npc) ? "recovered" : "nothing";
+        }
         string Local(string english, string ukrainianText) => ukrainian ? ukrainianText : english;
 
         void OnGUI()
         {
             if (raid == null) return;
             var original = GUI.matrix;
-            var scale = Mathf.Min(Screen.width / 720f, Screen.height / 660f);
-            GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width - 720 * scale) / 2, (Screen.height - 660 * scale) / 2, 0),
+            var scale = Mathf.Min(Screen.width / 720f, Screen.height / 710f);
+            GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width - 720 * scale) / 2, (Screen.height - 710 * scale) / 2, 0),
                 Quaternion.identity, new Vector3(scale, scale, 1));
-            Box(new Rect(0, 0, 720, 660), Background);
+            Box(new Rect(0, 0, 720, 710), Background);
             Label(new Rect(36, 22, 640, 43), "ISOTOMB", 34, Accent);
             Label(new Rect(36, 70, 640, 29), Local("WAREHOUSE  /  RETURN RAID", "СКЛАД  /  ПОВТОРНИЙ РЕЙД"), 19, Ink);
             Label(new Rect(36, 103, 648, 31), Local($"TURN {raid.Phase}   AP {raid.Ap}/2   EXPOSURE {raid.Exposure}",
                 $"ХІД {raid.Phase}   ОД {raid.Ap}/2   ОПРОМІНЕННЯ {raid.Exposure}"), 19, Ink);
             if (GUI.Button(new Rect(620, 35, 64, 32), ukrainian ? "EN" : "УК")) ukrainian = !ukrainian;
 
+            var view = raid.GetVisibleView();
             const int pitch = 61;
-            for (int y = 0; y < raid.Grid.Height; y++)
-            for (int x = 0; x < raid.Grid.Width; x++)
+            for (int y = 0; y < view.Height; y++)
+            for (int x = 0; x < view.Width; x++)
             {
                 var cell = new Cell(x, y);
-                var tile = raid.Grid.TileAt(cell);
+                var projected = view.At(cell);
+                var tile = projected.Layout;
                 var rect = new Rect(85 + x * pitch, 148 + y * pitch, pitch - 3, pitch - 3);
                 string mark = "";
                 Color ink = Ink;
@@ -73,14 +93,25 @@ namespace Isotomb.Prototype
                     case Tile.Body: mark = Local("BODY", "ТІЛО"); break;
                     case Tile.Container: mark = Local("BOX", "ЯЩИК"); break;
                 }
-                if (cell.Equals(raid.Grid.Npc)) { ink = Npc; mark = "NPC"; }
+                if (projected.HasNpc) { ink = Npc; mark = "NPC"; }
                 if (cell.Equals(raid.Player)) { fill = new Color32(27, 99, 84, 255); ink = Accent; mark = Local("YOU", "ТИ"); }
+                if (projected.Sight == Sight.Unseen) { fill = Background; mark = ""; }
+                else if (projected.Sight == Sight.Remembered)
+                {
+                    fill = Color.Lerp(fill, Background, 0.52f);
+                    ink = Color.Lerp(ink, Background, 0.30f);
+                }
                 Box(rect, fill);
                 Label(rect, mark, 13, ink, TextAnchor.MiddleCenter);
             }
 
             Label(new Rect(36, 520, 648, 30), message == "ap" ? Local("No AP. End the turn.", "Немає ОД. Заверши хід.")
                 : message == "blocked" ? Local("Path blocked.", "Шлях заблоковано.")
+                : message == "witness" ? Local("You saw the NPC search the body.", "Ти бачиш, як NPC обшукав тіло.")
+                : message == "recovered" ? Local("Tech Datapad recovered.", "Tech Datapad знайдено.")
+                : message == "empty" ? Local("No Datapad on the body.", "На тілі немає Datapad.")
+                : message == "nothing" ? Local("The NPC has no Datapad to hand over.", "NPC не має Datapad, щоб його віддати.")
+                : message == "reach" ? Local("Move to an adjacent tile.", "Підійди до сусідньої клітинки.")
                 : message == "exit" ? Local("Exit reached. Extraction comes in a later stage.", "Вихід знайдено. Евакуація з’явиться пізніше.")
                 : message == "radiation" ? Local("Radiation exposure +1.", "Опромінення +1.")
                 : Local("Short: through RAD. Long: around the NPC.", "Коротко: через радіацію. Довше: повз NPC."), 17, Warning);
@@ -91,7 +122,10 @@ namespace Isotomb.Prototype
             if (GUI.Button(new Rect(192, 561, 48, 40), "→")) Move(1, 0);
             if (GUI.Button(new Rect(265, 561, 154, 40), Local("End turn", "Завершити хід"))) EndPhase();
             if (GUI.Button(new Rect(437, 561, 92, 40), Local("Restart", "Заново"))) AwakeAndClear();
-            Label(new Rect(36, 610, 640, 30), Local("Move: arrows / WASD   ·   End turn: Space",
+            if (GUI.Button(new Rect(36, 613, 174, 38), Local("Search body [E]", "Обшукати тіло [E]"))) SearchBody();
+            if (GUI.Button(new Rect(223, 613, 159, 38), Local("Talk to NPC [F]", "До NPC [F]"))) TalkToNpc();
+            if (view.CarriesDatapad) Label(new Rect(399, 613, 280, 38), "TECH DATAPAD", 16, Accent);
+            Label(new Rect(36, 666, 640, 30), Local("Move: arrows / WASD   ·   End turn: Space",
                 "Рух: стрілки / WASD   ·   Кінець ходу: пробіл"), 16, Ink);
             GUI.matrix = original;
         }

@@ -21,6 +21,7 @@ namespace Isotomb.Core
         public int Height => tiles.GetLength(1);
         public Cell Spawn { get; }
         public Cell Npc { get; }
+        public Cell Body { get; }
 
         public Grid(params string[] rows)
         {
@@ -28,7 +29,7 @@ namespace Isotomb.Core
                 throw new ArgumentException("The warehouse needs a nonempty grid.", nameof(rows));
 
             tiles = new Tile[rows[0].Length, rows.Length];
-            bool hasSpawn = false, hasNpc = false;
+            bool hasSpawn = false, hasNpc = false, hasBody = false;
             int exits = 0;
             for (int y = 0; y < Height; y++)
             {
@@ -41,7 +42,7 @@ namespace Isotomb.Core
                         case '#': tiles[x, y] = Tile.Wall; break;
                         case '.': tiles[x, y] = Tile.Floor; break;
                         case 'R': tiles[x, y] = Tile.Radiation; break;
-                        case 'B': tiles[x, y] = Tile.Body; break;
+                        case 'B' when !hasBody: tiles[x, y] = Tile.Body; Body = new Cell(x, y); hasBody = true; break;
                         case 'C': tiles[x, y] = Tile.Container; break;
                         case 'E': tiles[x, y] = Tile.Exit; exits++; break;
                         case 'S' when !hasSpawn: Spawn = new Cell(x, y); hasSpawn = true; break;
@@ -51,8 +52,8 @@ namespace Isotomb.Core
                 }
             }
 
-            if (!hasSpawn || !hasNpc || exits != 1)
-                throw new ArgumentException("Expected one spawn, one NPC and one exit.", nameof(rows));
+            if (!hasSpawn || !hasNpc || !hasBody || exits != 1)
+                throw new ArgumentException("Expected one spawn, one NPC, one body and one exit.", nameof(rows));
         }
 
         public bool Contains(Cell cell) => cell.X >= 0 && cell.X < Width && cell.Y >= 0 && cell.Y < Height;

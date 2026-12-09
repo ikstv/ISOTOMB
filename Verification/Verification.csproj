@@ -9,5 +9,6 @@
     <Compile Include="../Assets/ISOTOMB/Core/*.cs" />
     <Compile Include="../Assets/ISOTOMB/Prototype/WarehouseFixture.cs" Condition="Exists('../Assets/ISOTOMB/Prototype/WarehouseFixture.cs')" />
     <Compile Include="../Assets/ISOTOMB/Tests/EditMode/GridContract.cs" />
+    <Compile Include="../Assets/ISOTOMB/Tests/EditMode/RecoveryContract.cs" />
   </ItemGroup>
 </Project>

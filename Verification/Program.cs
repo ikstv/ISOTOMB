@@ -13,7 +13,7 @@ if (args.Length == 1 && args[0] == "--snapshot")
         for (var x = 0; x < row.Length; x++)
         {
             var cell = new Cell(x, y);
-            row[x] = cell.Equals(raid.Player) ? 'S' : cell.Equals(raid.Grid.Npc) ? 'N'
+            row[x] = cell.Equals(raid.Player) ? 'S' : cell.Equals(raid.Npc) ? 'N'
                 : raid.Grid.TileAt(cell) switch
                 {
                     Tile.Wall => '#', Tile.Body => 'B', Tile.Container => 'C',
@@ -33,7 +33,11 @@ var checks = new Action[]
 {
     GridContract.RejectsDiagonalWallAndOccupiedWithoutSpendingAp,
     GridContract.BudgetResetsAfterNpcPhase,
-    GridContract.BothRoutesReachExitAndOnlyShortRouteCrossesRadiation
+    GridContract.BothRoutesReachExitAndOnlyShortRouteCrossesRadiation,
+    RecoveryContract.PlayerFirstPreservesSingleDatapad,
+    RecoveryContract.NpcFirstActsOnlyInNpcPhaseAndReturnsSameItem,
+    RecoveryContract.SearchRespectsReachAndCostsNoApOrTime,
+    RecoveryContract.FogPreservesOnlyLayoutAndHidesUnseenTransfer
 };
 int failures = 0;
 foreach (var check in checks)
