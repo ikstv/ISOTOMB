@@ -1245,7 +1245,7 @@ Medical consumables are divided by purpose rather than one universal item:
 
 - Bandage / Hemostatic: intended primarily for Bleeding control.
 - Medkit / First Aid Kit: intended primarily for restoring current HP / general first aid.
-- Trauma Kit or equivalent stronger medical item: intended for treating local wounds / reducing wound severity.
+- Trauma Kit or equivalent stronger medical item: treats local wounds according to D-130.
 - Painkillers: intended for suppressing Pain without automatically healing the wound.
 - Anti-Rad: remains a separate radiation-management consumable under the existing radiation decisions.
 
@@ -1912,12 +1912,25 @@ A treatment that reduces wound severity changes Pain only if that treatment has 
 This decision does not define:
 
 - exact treatment items;
-- exact number of severity steps restored;
-- exact treatment success rules;
+- item-specific treatment strength beyond the two qualitative kit roles in D-130;
+- any additional treatment conditions;
 - treatment AP/time costs;
 - treatment resource costs.
 
 Those remain open.
+
+### D-130 — Local Wound Treatment During a Raid
+
+Status: APPROVED DECISION
+
+Local wounds can be fully healed during a raid with suitable trauma treatment. Each application targets one local wound.
+
+- A standard trauma kit reduces that wound by one severity step: Severe → Moderate, Moderate → Light, or Light → healed. It may be applied again to the same wound during the same raid.
+- A top-tier trauma kit fully heals the selected wound in one application, including a Severe wound.
+- An ordinary Medkit / First Aid Kit restores current HP and does not treat local wounds. Its existing D-017 rule (0 AP and no world-time advance) remains unchanged and does not set the costs of trauma kits.
+- D-129 governs how local penalties change after treatment. Unresolved wounds can still require recovery at base under D-090; returning to base does not automatically heal them.
+
+Exact item names, charge counts, rarity, and trauma-kit AP/time costs remain open under OQ-035.
 
 ## Superseded Decisions
 
@@ -2418,7 +2431,7 @@ Status: OPEN QUESTION
 - Exact parameter mapping for each body-part effect.
 - Exact bilateral stacking formula.
 - Exact same-characteristic stacking when several wounds affect one resulting stat/function.
-- Treatment progression.
+- Resolved for qualitative in-raid treatment progression: standard and top-tier trauma-kit behavior is defined in D-130. Item tuning remains open in OQ-035.
 - Penetrating-hit wound-generation rules.
 - Body-part hit probabilities/weighting.
 
@@ -2493,7 +2506,7 @@ Status: OPEN QUESTION
 - Charges.
 - HP values.
 - Bleeding control.
-- Wound-severity reduction.
+- Item-specific wound treatment tuning not already defined by D-130.
 - Pain suppression.
 - AP/time costs for medical items not already explicitly covered by an approved decision.
 - Rarity and crafting.
