@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RestoreSources>$(MSBuildThisFileDirectory)</RestoreSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Assets/ISOTOMB/Core/*.cs" />
+    <Compile Include="../Assets/ISOTOMB/Prototype/WarehouseFixture.cs" Condition="Exists('../Assets/ISOTOMB/Prototype/WarehouseFixture.cs')" />
+    <Compile Include="../Assets/ISOTOMB/Tests/EditMode/GridContract.cs" />
+  </ItemGroup>
+</Project>

@@ -2,14 +2,11 @@
 
 ## Current Stage
 
-- Project stage: game-design brainstorming / pre-implementation.
-- Project-governance documentation is established on `main`.
-- A substantial first block of gameplay-design decisions has been reviewed and merged.
-- Gameplay implementation has NOT been approved.
-- No Unity project has been scaffolded.
-- No gameplay code exists yet.
-- No implementation plan has been approved.
-- No final gameplay specification has been approved.
+- Local cloud branch `prototype/oq-016-warehouse`: first playable prototype, Task 1 only.
+- Owner approved [scope](superpowers/specs/2026-12-09-oq-016-first-playable-design.md) and [plan](superpowers/plans/2026-12-09-isotomb-first-playable.md). The older design-only state remains the state of remote `main`; it is not the state of this branch.
+- Task 1: deterministic warehouse fixture, movement/AP, static NPC obstacle, radiation exposure and a Unity scene scaffold. No Datapad interaction, fog of war, evacuation or combat is implemented.
+- Unity editor 6000.3.30f1 was downloaded and attempted in the cloud. Its Licensing Client failed to connect before project import (exit 199); see the [Task 1 verification record](superpowers/plans/2026-12-09-oq-016-task-1-verification.md). Unity Play Mode and Windows build remain unverified.
+- No push or merge was performed.
 
 ## Project Direction
 
@@ -66,7 +63,7 @@ For exact approved wording, proposal status, and open questions, use `docs/DECIS
 
 - Canonical branch: `main`.
 - PR #1 and PR #2 are merged.
-- The current work remains design/documentation only.
+- The canonical main branch remains documentation-only; this local branch contains Task 1.
 - Agents must inspect the actual repository branch/ref and PR state at the start of every session.
 - Do not rely on branch names, commit SHAs, or PR status stored in an older project-state snapshot.
 
@@ -129,7 +126,7 @@ For exact wording and status, see `docs/DECISIONS.md`.
 
 Major unresolved areas include:
 
-- Exact Unity version and technical baseline.
+- Final production technical baseline beyond the approved first playable setup.
 - Exact damage calibration, `k`, rounding, coverage aggregation, critical-hit, and non-bullet damage-type formulas.
 - Exact numerical body-part blunt-wound penalties, bilateral/same-function stacking, TraumaLoad thresholds, Pain coefficient p, BaseTraumaReduction balance values, treatment progression, and remaining resistance interaction.
 - Exact AP values and remaining action costs.
@@ -148,27 +145,16 @@ Major unresolved areas include:
 - Exact base recovery duration/costs, nutrition model, survival-consumable effects, and medical-item rules.
 - Anomalies and artifacts.
 - Final presentation/camera/art direction.
-- First playable prototype scope.
+- Scope beyond the approved first playable.
 
 ## Current Blockers / Dependencies
 
-Implementation should not begin until:
-
-- the relevant design block has completed the required Superpowers brainstorming/design process;
-- the owner has approved the written specification;
-- the implementation plan has been written and reviewed;
-- the owner has selected the execution method.
-
-Additional open dependencies:
-
-- exact Unity technical baseline is still open;
-- first playable prototype scope has not yet been approved.
-
-These are intentional design gates, not technical failures.
+- Unity Play Mode requires an environment where the editor can connect to a supported, activated Licensing Client.
+- Tasks 2–3 are outside this execution authorization.
 
 ## Next Recommended Task
 
-Continue Superpowers brainstorming for OQ-029 by defining qualitative local-wound treatment progression during a raid, including how treatment may reduce or clear Light, Moderate, and Severe wounds and what must remain for base recovery, without assigning final item values, AP costs, or balance numbers.
+Open the warehouse scene in a licensed Unity 6000.3.30f1 session, run EditMode tests, and verify both routes and the exposure indicator in Play Mode before advancing.
 
 ## Handoff Rule
 
