@@ -1,0 +1,9 @@
+# OQ-016 first playable verification, Tasks 2–3
+
+- Base: published warehouse branch commit `092d934`. Continuation: `prototype/oq-016-first-playable`, local cloud checkout only.
+- RED: recovery/visibility and extraction/return contracts ran first and failed to compile because the stage-one model did not expose the required features. GREEN: `dotnet run --project Verification/Verification.csproj` passed 11/11 checks in .NET 8.0.428. The EditMode NUnit wrappers use the same cases.
+- Passing routes cover rejection and AP, eight-step exposure route, ten-step bypass, item identity, NPC phase and adjacency, zero-cost interaction, hidden transfer, immediate empty extraction, frozen sector, unchanged Datapad on return, and delivery via either initial holder.
+- Compiled C# gameplay, scene controller, EditMode tests and the PlayMode smoke-test source against Unity 6000.3.30f1 managed APIs, NUnit / Unity Test Runner and .NET Standard 2.1. Checked scene GUID links. This does not replace an Editor run.
+- Unity 6000.3.30f1 batch EditMode run exited 199: unable to connect to the Unity Licensing Client before import. No Unity test XML, scene capture or Windows binary was produced. No Unity license bypass or engine substitution attempted.
+- At licensed acceptance: run EditMode and PlayMode tests, open Warehouse and use arrows/WASD, Space, E, F, Enter and R. Verify both ways to recover; verify the remembered map without a hidden-item marker; exit empty and return; deliver to base and check the technology unlock. Build Windows x64 and repeat on the actual executable.
+- Fixture-only judgments: sight range 4 cells (Manhattan), deterministic NPC steps toward a visible body, static warehouse hazard, two AP per player phase, return restores phase AP without ticking world time. None is final balance or general AI. Persistence is within the running session only.

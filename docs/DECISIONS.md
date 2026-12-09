@@ -2236,7 +2236,7 @@ Status: OPEN QUESTION
 
 ### OQ-016 — First Prototype Scope
 
-Status: APPROVED for the scoped first playable on 2026-12-09. See the [first playable specification](superpowers/specs/2026-12-09-oq-016-first-playable-design.md). Full production scope, combat and balance remain open. Only Task 1 was authorized for the local cloud implementation branch.
+Status: APPROVED for the scoped first playable on 2026-12-09. See the [first playable specification](superpowers/specs/2026-12-09-oq-016-first-playable-design.md). Full production scope, combat and balance remain open. The owner subsequently authorized Tasks 2–3 in a separate cloud continuation, without a push or merge.
 
 ### OQ-017 — Carry Weight and Evasion Formula
 

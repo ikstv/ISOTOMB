@@ -16,6 +16,8 @@ namespace Isotomb.Core
         public int Ap { get; private set; } = PhaseBudget;
         public int Exposure { get; private set; }
         public int Phase { get; private set; } = 1;
+        public bool IsAtBase { get; private set; }
+        public bool IsTechnologyAvailable => Datapad.Holder == Holder.Base;
 
         public RaidSession(Grid grid, IEnumerable<Cell> previousLayout = null)
         {
@@ -31,7 +33,7 @@ namespace Isotomb.Core
 
         public bool TryMove(Cell destination)
         {
-            if (Ap == 0 || !Grid.Contains(destination) || destination.Equals(Npc)) return false;
+            if (IsAtBase || Ap == 0 || !Grid.Contains(destination) || destination.Equals(Npc)) return false;
             var tile = Grid.TileAt(destination);
             if (Visibility.Distance(Player, destination) != 1 || tile == Tile.Wall) return false;
             Player = destination;
@@ -43,7 +45,7 @@ namespace Isotomb.Core
 
         public bool CanInteractWith(Holder source)
         {
-            if (source != Holder.Body && source != Holder.Npc) return false;
+            if (IsAtBase || (source != Holder.Body && source != Holder.Npc)) return false;
             var target = source == Holder.Body ? Grid.Body : Npc;
             return Visibility.Distance(Player, target) == 1 && Visibility.CanSee(Grid, Player, target);
         }
@@ -57,6 +59,7 @@ namespace Isotomb.Core
 
         public void EndPlayerPhase()
         {
+            if (IsAtBase) return;
             sawNpcLoot = false;
             if (Datapad.Holder == Holder.Body && Visibility.CanSee(Grid, Npc, Grid.Body))
             {
@@ -70,6 +73,25 @@ namespace Isotomb.Core
             Phase++;
             Ap = PhaseBudget;
             Observe();
+        }
+
+        public bool TryExtract()
+        {
+            if (IsAtBase || Grid.TileAt(Player) != Tile.Exit) return false;
+            IsAtBase = true;
+            sawNpcLoot = false;
+            if (Datapad.Holder == Holder.Player) Datapad = Datapad.MoveTo(Holder.Base);
+            return true;
+        }
+
+        public bool ReturnToWarehouse()
+        {
+            if (!IsAtBase || IsTechnologyAvailable) return false;
+            IsAtBase = false;
+            Player = Grid.Spawn;
+            Ap = PhaseBudget;
+            Observe();
+            return true;
         }
 
         Cell NextNpcStep()
@@ -115,7 +137,7 @@ namespace Isotomb.Core
                 for (int x=0; x<Grid.Width; x++)
                 {
                     var cell = new Cell(x,y);
-                    view[x,y] = Visibility.CanSee(Grid, Player, cell)
+                    view[x,y] = !IsAtBase && Visibility.CanSee(Grid, Player, cell)
                         ? new MapCell(Sight.Visible, Grid.TileAt(cell), cell.Equals(Npc))
                         : remembered[x,y].HasValue
                             ? new MapCell(Sight.Remembered, remembered[x,y])

@@ -20,28 +20,52 @@ namespace Isotomb.Prototype
 
         void Awake() => raid = WarehouseFixture.Start();
 
+        public bool IsAtBase => raid != null && raid.IsAtBase;
+
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) Move(0, -1);
-            else if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Move(1, 0);
-            else if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) Move(0, 1);
-            else if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Move(-1, 0);
+            if (IsAtBase)
+            {
+                if (Input.GetKeyDown(KeyCode.R)) RequestReturn();
+                return;
+            }
+            if (Input.GetKeyDown(KeyCode.Return)) { RequestExtraction(); return; }
+            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) RequestMove(0, -1);
+            else if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) RequestMove(1, 0);
+            else if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) RequestMove(0, 1);
+            else if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) RequestMove(-1, 0);
             else if (Input.GetKeyDown(KeyCode.Space)) EndPhase();
             else if (Input.GetKeyDown(KeyCode.E)) SearchBody();
             else if (Input.GetKeyDown(KeyCode.F)) TalkToNpc();
         }
 
-        void Move(int dx, int dy)
+        public bool RequestMove(int dx, int dy)
         {
             var next = new Cell(raid.Player.X + dx, raid.Player.Y + dy);
-            if (!raid.TryMove(next))
+            bool moved = raid.TryMove(next);
+            if (!moved)
                 message = raid.Ap == 0 ? "ap" : "blocked";
             else
                 message = raid.Grid.TileAt(next) == Tile.Exit ? "exit"
                     : raid.Grid.TileAt(next) == Tile.Radiation ? "radiation" : "";
+            return moved;
         }
 
-        void EndPhase()
+        public bool RequestExtraction()
+        {
+            if (raid.TryExtract()) { message = ""; return true; }
+            message = "offexit";
+            return false;
+        }
+
+        public bool RequestReturn()
+        {
+            if (!raid.ReturnToWarehouse()) return false;
+            message = "";
+            return true;
+        }
+
+        public void EndPhase()
         {
             raid.EndPlayerPhase();
             message = raid.GetVisibleView().SawNpcLootThisPhase ? "witness" : "";
@@ -75,6 +99,13 @@ namespace Isotomb.Prototype
             if (GUI.Button(new Rect(620, 35, 64, 32), ukrainian ? "EN" : "УК")) ukrainian = !ukrainian;
 
             var view = raid.GetVisibleView();
+            if (raid.IsAtBase)
+            {
+                DrawBase();
+                GUI.matrix = original;
+                return;
+            }
+
             const int pitch = 61;
             for (int y = 0; y < view.Height; y++)
             for (int x = 0; x < view.Width; x++)
@@ -112,22 +143,41 @@ namespace Isotomb.Prototype
                 : message == "empty" ? Local("No Datapad on the body.", "На тілі немає Datapad.")
                 : message == "nothing" ? Local("The NPC has no Datapad to hand over.", "NPC не має Datapad, щоб його віддати.")
                 : message == "reach" ? Local("Move to an adjacent tile.", "Підійди до сусідньої клітинки.")
-                : message == "exit" ? Local("Exit reached. Extraction comes in a later stage.", "Вихід знайдено. Евакуація з’явиться пізніше.")
+                : message == "exit" ? Local("Exit reached. Press Enter to extract.", "Вихід знайдено. Натисни Enter.")
+                : message == "offexit" ? Local("Extraction requires the exit tile.", "Для евакуації стань на клітинку виходу.")
                 : message == "radiation" ? Local("Radiation exposure +1.", "Опромінення +1.")
                 : Local("Short: through RAD. Long: around the NPC.", "Коротко: через радіацію. Довше: повз NPC."), 17, Warning);
 
-            if (GUI.Button(new Rect(36, 561, 48, 40), "←")) Move(-1, 0);
-            if (GUI.Button(new Rect(88, 561, 48, 40), "↑")) Move(0, -1);
-            if (GUI.Button(new Rect(140, 561, 48, 40), "↓")) Move(0, 1);
-            if (GUI.Button(new Rect(192, 561, 48, 40), "→")) Move(1, 0);
+            if (GUI.Button(new Rect(36, 561, 48, 40), "←")) RequestMove(-1, 0);
+            if (GUI.Button(new Rect(88, 561, 48, 40), "↑")) RequestMove(0, -1);
+            if (GUI.Button(new Rect(140, 561, 48, 40), "↓")) RequestMove(0, 1);
+            if (GUI.Button(new Rect(192, 561, 48, 40), "→")) RequestMove(1, 0);
             if (GUI.Button(new Rect(265, 561, 154, 40), Local("End turn", "Завершити хід"))) EndPhase();
             if (GUI.Button(new Rect(437, 561, 92, 40), Local("Restart", "Заново"))) AwakeAndClear();
             if (GUI.Button(new Rect(36, 613, 174, 38), Local("Search body [E]", "Обшукати тіло [E]"))) SearchBody();
             if (GUI.Button(new Rect(223, 613, 159, 38), Local("Talk to NPC [F]", "До NPC [F]"))) TalkToNpc();
-            if (view.CarriesDatapad) Label(new Rect(399, 613, 280, 38), "TECH DATAPAD", 16, Accent);
+            if (GUI.Button(new Rect(395, 613, 160, 38), Local("Extract [Enter]", "Вийти [Enter]"))) RequestExtraction();
+            if (view.CarriesDatapad) Label(new Rect(560, 613, 135, 38), "DATAPAD", 15, Accent);
             Label(new Rect(36, 666, 640, 30), Local("Move: arrows / WASD   ·   End turn: Space",
                 "Рух: стрілки / WASD   ·   Кінець ходу: пробіл"), 16, Ink);
             GUI.matrix = original;
+        }
+
+        void DrawBase()
+        {
+            Label(new Rect(36, 176, 648, 44), Local("BASE", "БАЗА"), 33, Accent);
+            if (raid.IsTechnologyAvailable)
+            {
+                Label(new Rect(36, 238, 648, 34), Local("Tech Datapad delivered.", "Tech Datapad доставлено."), 23, Ink);
+                Label(new Rect(36, 280, 648, 34), Local("Technology available to learn.", "Технологія доступна для вивчення."), 20, Ink);
+                if (GUI.Button(new Rect(36, 350, 250, 42), Local("Restart prototype", "Почати прототип заново"))) AwakeAndClear();
+            }
+            else
+            {
+                Label(new Rect(36, 238, 648, 34), Local("Extracted without the Datapad.", "Евакуювався без Datapad."), 23, Ink);
+                Label(new Rect(36, 280, 648, 34), Local("The warehouse is unchanged.", "Стан складу збережено."), 20, Ink);
+                if (GUI.Button(new Rect(36, 350, 250, 42), Local("Return to warehouse [R]", "Повернутися на склад [R]"))) RequestReturn();
+            }
         }
 
         void AwakeAndClear() { Awake(); message = ""; }

@@ -2,11 +2,11 @@
 
 ## Current Stage
 
-- Local cloud branch `prototype/oq-016-warehouse`: first playable prototype, Task 1 only.
-- Owner approved [scope](superpowers/specs/2026-12-09-oq-016-first-playable-design.md) and [plan](superpowers/plans/2026-12-09-isotomb-first-playable.md). The older design-only state remains the state of remote `main`; it is not the state of this branch.
-- Task 1: deterministic warehouse fixture, movement/AP, static NPC obstacle, radiation exposure and a Unity scene scaffold. No Datapad interaction, fog of war, evacuation or combat is implemented.
-- Unity editor 6000.3.30f1 was downloaded and attempted in the cloud. Its Licensing Client failed to connect before project import (exit 199); see the [Task 1 verification record](superpowers/plans/2026-12-09-oq-016-task-1-verification.md). Unity Play Mode and Windows build remain unverified.
-- No push or merge was performed.
+- Cloud development branch: `prototype/oq-016-first-playable`, based on published warehouse commit `092d934`.
+- Owner authorized Tasks 2–3 on 2026-12-09. The source now covers movement, a single persistent Datapad, NPC-first/player-first recovery, fog of war, extraction, and return to the same sector after empty evacuation.
+- The short route incurs fixture radiation exposure; the longer route bypasses it. No combat, campaign or disk persistence included.
+- Unity 6000.3.30f1 could not connect to the Licensing Client (exit 199 before import). C# contract checks and API compilation are documented in the [verification record](superpowers/plans/2026-12-09-oq-016-first-playable-verification.md). Unity EditMode, PlayMode and Windows acceptance remain unverified.
+- This continuation has not been pushed or merged. Remote main remains unchanged.
 
 ## Project Direction
 
@@ -63,7 +63,7 @@ For exact approved wording, proposal status, and open questions, use `docs/DECIS
 
 - Canonical branch: `main`.
 - PR #1 and PR #2 are merged.
-- The canonical main branch remains documentation-only; this local branch contains Task 1.
+- The canonical main branch remains documentation-only; this local branch contains Tasks 1–3.
 - Agents must inspect the actual repository branch/ref and PR state at the start of every session.
 - Do not rely on branch names, commit SHAs, or PR status stored in an older project-state snapshot.
 
@@ -149,12 +149,12 @@ Major unresolved areas include:
 
 ## Current Blockers / Dependencies
 
-- Unity Play Mode requires an environment where the editor can connect to a supported, activated Licensing Client.
-- Tasks 2–3 are outside this execution authorization.
+- Unity import, test execution and player build require a supported, activated Unity Licensing Client.
+- A real Windows launch is required before accepting the player build. Until then this branch is a source-complete prototype, not a confirmed playable build.
 
 ## Next Recommended Task
 
-Open the warehouse scene in a licensed Unity 6000.3.30f1 session, run EditMode tests, and verify both routes and the exposure indicator in Play Mode before advancing.
+Open and run the current branch in licensed Unity 6000.3.30f1, then test the Windows player against the verification checklist.
 
 ## Handoff Rule
 

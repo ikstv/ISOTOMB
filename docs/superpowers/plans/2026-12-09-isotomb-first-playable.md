@@ -1,6 +1,6 @@
 # ISOTOMB First Playable Implementation Plan
 
-> **For agentic workers:** Use the approved Superpowers execution method. For Codex executing sequentially in its workspace, use superpowers:executing-plans and superpowers:test-driven-development. The owner authorized Task 1 only on 2026-12-09. Do not start Tasks 2–3 or push to GitHub.
+> **For agentic workers:** Use the approved Superpowers execution method. For Codex executing sequentially in its workspace, use superpowers:executing-plans and superpowers:test-driven-development. The owner authorized Task 1 and later Tasks 2–3 on 2026-12-09. No push or merge is authorized for the continuation.
 
 **Goal:** Deliver a Windows prototype that starts on the second raid and lets the player recover the same lost Tech Datapad or evacuate without it.
 
@@ -64,4 +64,4 @@
 
 ## Handoff
 
-Recommended execution: Codex, sequentially, in an authorized cloud workspace. These tasks share one session contract and benefit from a single executor with separate reviewable commits. The owner approved this plan and the prototype-only NPC recovery placeholder, then authorized Task 1 only. No push or merge is authorized.
+Recommended execution: Codex, sequentially, in an authorized cloud workspace. These tasks share one session contract and benefit from a single executor with separate reviewable commits. The owner approved this plan and the prototype-only NPC recovery placeholder, then authorized Task 1 and later Tasks 2–3. No push or merge is authorized for the continuation.

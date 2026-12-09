@@ -5,26 +5,32 @@ using Isotomb.Prototype;
 
 if (args.Length == 1 && args[0] == "--snapshot")
 {
-    var raid = new RaidSession(WarehouseFixture.Create());
-    var rows = new string[raid.Grid.Height];
-    for (var y = 0; y < raid.Grid.Height; y++)
+    var raid = WarehouseFixture.Start();
+    var view = raid.GetVisibleView();
+    var rows = new string[view.Height];
+    var sight = new string[view.Height];
+    for (var y = 0; y < view.Height; y++)
     {
-        var row = new char[raid.Grid.Width];
+        var row = new char[view.Width];
+        var shade = new char[view.Width];
         for (var x = 0; x < row.Length; x++)
         {
             var cell = new Cell(x, y);
-            row[x] = cell.Equals(raid.Player) ? 'S' : cell.Equals(raid.Npc) ? 'N'
-                : raid.Grid.TileAt(cell) switch
+            var tile = view.At(cell);
+            shade[x] = tile.Sight == Sight.Visible ? 'V' : tile.Sight == Sight.Remembered ? 'M' : 'U';
+            row[x] = cell.Equals(raid.Player) ? 'S' : tile.HasNpc ? 'N'
+                : tile.Layout switch
                 {
                     Tile.Wall => '#', Tile.Body => 'B', Tile.Container => 'C',
-                    Tile.Exit => 'E', Tile.Radiation => 'R', _ => '.'
+                    Tile.Exit => 'E', Tile.Radiation => 'R', null => '?', _ => '.'
                 };
         }
         rows[y] = new string(row);
+        sight[y] = new string(shade);
     }
     Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
     {
-        rows, raid.Ap, raid.Phase, raid.Exposure
+        rows, sight, raid.Ap, raid.Phase, raid.Exposure
     }));
     return 0;
 }
@@ -37,7 +43,11 @@ var checks = new Action[]
     RecoveryContract.PlayerFirstPreservesSingleDatapad,
     RecoveryContract.NpcFirstActsOnlyInNpcPhaseAndReturnsSameItem,
     RecoveryContract.SearchRespectsReachAndCostsNoApOrTime,
-    RecoveryContract.FogPreservesOnlyLayoutAndHidesUnseenTransfer
+    RecoveryContract.FogPreservesOnlyLayoutAndHidesUnseenTransfer,
+    ExtractionContract.OffExitCannotExtract,
+    ExtractionContract.EmptyExtractionFreezesSector,
+    ExtractionContract.ReturnPreservesHolderAndExploredLayout,
+    ExtractionContract.DeliveryUnlocksOnceOnlyAtBase
 };
 int failures = 0;
 foreach (var check in checks)
