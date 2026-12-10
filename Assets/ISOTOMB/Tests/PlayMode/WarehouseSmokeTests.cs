@@ -9,6 +9,16 @@ namespace Isotomb.Tests
 {
     public class WarehouseSmokeTests
     {
+        [Test]
+        public void WarehouseHudFontCoversUkrainianAndDirectionalArrows()
+        {
+            var font = Resources.Load<Font>("ISOTOMB/DejaVuSans");
+            Assert.That(font, Is.Not.Null);
+            Assert.That(font.dynamic, Is.True);
+            foreach (var character in "ҐґЄєІіЇїАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгдежзийклмнопрстуфхцчшщьюя←↑↓→")
+                Assert.That(font.HasCharacter(character), Is.True, $"Missing HUD glyph U+{(int)character:X4}");
+        }
+
         [UnityTest]
         public IEnumerator WarehouseSceneCanExtractEmptyAndReturn()
         {

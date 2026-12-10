@@ -8,6 +8,9 @@ namespace Isotomb.Prototype
         RaidSession raid;
         bool ukrainian;
         string message = "";
+        Font hudFont;
+        GUIStyle buttonStyle;
+        GUIStyle arrowStyle;
 
         static readonly Color Background = new Color32(17, 21, 21, 255);
         static readonly Color Wall = new Color32(46, 53, 51, 255);
@@ -18,7 +21,11 @@ namespace Isotomb.Prototype
         static readonly Color Npc = new Color32(233, 137, 114, 255);
         static readonly Color Ink = new Color32(228, 237, 232, 255);
 
-        void Awake() => raid = WarehouseFixture.Start();
+        void Awake()
+        {
+            hudFont = Resources.Load<Font>("ISOTOMB/DejaVuSans");
+            AwakeAndClear();
+        }
 
         public bool IsAtBase => raid != null && raid.IsAtBase;
 
@@ -87,6 +94,8 @@ namespace Isotomb.Prototype
         void OnGUI()
         {
             if (raid == null) return;
+            buttonStyle ??= new GUIStyle(GUI.skin.button) { font = hudFont };
+            arrowStyle ??= new GUIStyle(buttonStyle) { fontSize = 18 };
             var original = GUI.matrix;
             var scale = Mathf.Min(Screen.width / 720f, Screen.height / 710f);
             GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width - 720 * scale) / 2, (Screen.height - 710 * scale) / 2, 0),
@@ -96,7 +105,7 @@ namespace Isotomb.Prototype
             Label(new Rect(36, 70, 640, 29), Local("WAREHOUSE  /  RETURN RAID", "СКЛАД  /  ПОВТОРНИЙ РЕЙД"), 19, Ink);
             Label(new Rect(36, 103, 648, 31), Local($"TURN {raid.Phase}   AP {raid.Ap}/2   EXPOSURE {raid.Exposure}",
                 $"ХІД {raid.Phase}   ОД {raid.Ap}/2   ОПРОМІНЕННЯ {raid.Exposure}"), 19, Ink);
-            if (GUI.Button(new Rect(620, 35, 64, 32), ukrainian ? "EN" : "УК")) ukrainian = !ukrainian;
+            if (Button(new Rect(620, 35, 64, 32), ukrainian ? "EN" : "УК")) ukrainian = !ukrainian;
 
             var view = raid.GetVisibleView();
             if (raid.IsAtBase)
@@ -148,15 +157,15 @@ namespace Isotomb.Prototype
                 : message == "radiation" ? Local("Radiation exposure +1.", "Опромінення +1.")
                 : Local("Short: through RAD. Long: around the NPC.", "Коротко: через радіацію. Довше: повз NPC."), 17, Warning);
 
-            if (GUI.Button(new Rect(36, 561, 48, 40), "←")) RequestMove(-1, 0);
-            if (GUI.Button(new Rect(88, 561, 48, 40), "↑")) RequestMove(0, -1);
-            if (GUI.Button(new Rect(140, 561, 48, 40), "↓")) RequestMove(0, 1);
-            if (GUI.Button(new Rect(192, 561, 48, 40), "→")) RequestMove(1, 0);
-            if (GUI.Button(new Rect(265, 561, 154, 40), Local("End turn", "Завершити хід"))) EndPhase();
-            if (GUI.Button(new Rect(437, 561, 92, 40), Local("Restart", "Заново"))) AwakeAndClear();
-            if (GUI.Button(new Rect(36, 613, 174, 38), Local("Search body [E]", "Обшукати тіло [E]"))) SearchBody();
-            if (GUI.Button(new Rect(223, 613, 159, 38), Local("Talk to NPC [F]", "До NPC [F]"))) TalkToNpc();
-            if (GUI.Button(new Rect(395, 613, 160, 38), Local("Extract [Enter]", "Вийти [Enter]"))) RequestExtraction();
+            if (Button(new Rect(36, 561, 48, 40), "←", arrowStyle)) RequestMove(-1, 0);
+            if (Button(new Rect(88, 561, 48, 40), "↑", arrowStyle)) RequestMove(0, -1);
+            if (Button(new Rect(140, 561, 48, 40), "↓", arrowStyle)) RequestMove(0, 1);
+            if (Button(new Rect(192, 561, 48, 40), "→", arrowStyle)) RequestMove(1, 0);
+            if (Button(new Rect(265, 561, 154, 40), Local("End turn", "Завершити хід"))) EndPhase();
+            if (Button(new Rect(437, 561, 92, 40), Local("Restart", "Заново"))) AwakeAndClear();
+            if (Button(new Rect(36, 613, 174, 38), Local("Search body [E]", "Обшукати тіло [E]"))) SearchBody();
+            if (Button(new Rect(223, 613, 159, 38), Local("Talk to NPC [F]", "До NPC [F]"))) TalkToNpc();
+            if (Button(new Rect(395, 613, 160, 38), Local("Extract [Enter]", "Вийти [Enter]"))) RequestExtraction();
             if (view.CarriesDatapad) Label(new Rect(560, 613, 135, 38), "DATAPAD", 15, Accent);
             Label(new Rect(36, 666, 640, 30), Local("Move: arrows / WASD   ·   End turn: Space",
                 "Рух: стрілки / WASD   ·   Кінець ходу: пробіл"), 16, Ink);
@@ -170,17 +179,20 @@ namespace Isotomb.Prototype
             {
                 Label(new Rect(36, 238, 648, 34), Local("Tech Datapad delivered.", "Tech Datapad доставлено."), 23, Ink);
                 Label(new Rect(36, 280, 648, 34), Local("Technology available to learn.", "Технологія доступна для вивчення."), 20, Ink);
-                if (GUI.Button(new Rect(36, 350, 250, 42), Local("Restart prototype", "Почати прототип заново"))) AwakeAndClear();
+                if (Button(new Rect(36, 350, 250, 42), Local("Restart prototype", "Почати прототип заново"))) AwakeAndClear();
             }
             else
             {
                 Label(new Rect(36, 238, 648, 34), Local("Extracted without the Datapad.", "Евакуювався без Datapad."), 23, Ink);
                 Label(new Rect(36, 280, 648, 34), Local("The warehouse is unchanged.", "Стан складу збережено."), 20, Ink);
-                if (GUI.Button(new Rect(36, 350, 250, 42), Local("Return to warehouse [R]", "Повернутися на склад [R]"))) RequestReturn();
+                if (Button(new Rect(36, 350, 250, 42), Local("Return to warehouse [R]", "Повернутися на склад [R]"))) RequestReturn();
             }
         }
 
-        void AwakeAndClear() { Awake(); message = ""; }
+        void AwakeAndClear() { raid = WarehouseFixture.Start(); message = ""; }
+
+        bool Button(Rect rect, string text, GUIStyle style = null) =>
+            GUI.Button(rect, text, style ?? buttonStyle);
         static void Box(Rect rect, Color color)
         {
             var old = GUI.color;
@@ -188,10 +200,10 @@ namespace Isotomb.Prototype
             GUI.DrawTexture(rect, Texture2D.whiteTexture);
             GUI.color = old;
         }
-        static void Label(Rect rect, string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft)
+        void Label(Rect rect, string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft)
         {
             if (text.Length == 0) return;
-            var style = new GUIStyle(GUI.skin.label) { fontSize = size, alignment = anchor };
+            var style = new GUIStyle(GUI.skin.label) { font = hudFont, fontSize = size, alignment = anchor };
             style.normal.textColor = color;
             GUI.Label(rect, text, style);
         }
