@@ -1,6 +1,6 @@
 # ISOTOMB First Playable Implementation Plan
 
-> **For agentic workers:** Use the approved Superpowers execution method. For Codex executing sequentially in its workspace, use superpowers:executing-plans and superpowers:test-driven-development. The owner authorized Task 1 and later Tasks 2–3 on 2026-12-09. No push or merge is authorized for the continuation.
+> **For agentic workers:** Use the approved Superpowers execution method. For Codex executing sequentially in its workspace, use superpowers:executing-plans and superpowers:test-driven-development. The owner authorized Task 1 and later Tasks 2–3 on 2026-12-09. The owner later approved publishing the separate prototype branch; no merge into `main` is authorized.
 
 **Goal:** Deliver a Windows prototype that starts on the second raid and lets the player recover the same lost Tech Datapad or evacuate without it.
 
@@ -19,6 +19,10 @@
 - Preserve discovered layout between raids; do not persist live occupant or item overlays. Do not refresh remembered geometry from hidden state. No map knowledge from an unseen transfer.
 - An exit is an explicit, immediate action and can be used empty-handed. A carried Datapad becomes available for learning at base, not on pickup. No second copy.
 - Preserve world state within one application session. Restart-from-disk support is deliberately out of scope for this draft.
+
+## Execution status
+
+The prototype branch contains Tasks 1–3. Cloud Windows and WebGL exports and the actual browser playtest are recorded in the [verification record](2026-12-09-oq-016-first-playable-verification.md). Standalone Windows acceptance is still open. The checklist below is the original implementation plan, not the verification log.
 
 ## Review focus
 
@@ -64,4 +68,4 @@
 
 ## Handoff
 
-Recommended execution: Codex, sequentially, in an authorized cloud workspace. These tasks share one session contract and benefit from a single executor with separate reviewable commits. The owner approved this plan and the prototype-only NPC recovery placeholder, then authorized Task 1 and later Tasks 2–3. No push or merge is authorized for the continuation.
+Recommended execution: Codex, sequentially, in an authorized cloud workspace. These tasks share one session contract and benefit from a single executor with separate reviewable commits. The owner approved this plan and the prototype-only NPC recovery placeholder, then authorized Task 1 and later Tasks 2–3. The owner later approved publishing the separate prototype branch; no merge into `main` is authorized.

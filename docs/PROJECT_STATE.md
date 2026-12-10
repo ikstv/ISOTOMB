@@ -2,11 +2,11 @@
 
 ## Current Stage
 
-- Cloud development branch: `prototype/oq-016-first-playable`, based on published warehouse commit `092d934`.
-- Owner authorized Tasks 2–3 on 2026-12-09. The source now covers movement, a single persistent Datapad, NPC-first/player-first recovery, fog of war, extraction, and return to the same sector after empty evacuation.
-- The short route incurs fixture radiation exposure; the longer route bypasses it. No combat, campaign or disk persistence included.
-- Unity 6000.3.30f1 could not connect to the Licensing Client (exit 199 before import). C# contract checks and API compilation are documented in the [verification record](superpowers/plans/2026-12-09-oq-016-first-playable-verification.md). Unity EditMode, PlayMode and Windows acceptance remain unverified.
-- This continuation has not been pushed or merged. Remote main remains unchanged.
+- Published development branch: `prototype/oq-016-first-playable`. Both first builds used source commit `ca3568b7233a55a83b3ce8a8ca326131c1e07459` with Unity 6.3 LTS (`6000.3.30f1`); this branch is not merged into `main`.
+- The first playable starts in the return raid. It covers the two warehouse routes, turn-based movement, fog and remembered layout, one persistent Tech Datapad, empty evacuation and return, and delivery to base. Combat, campaign, final art, and persistence between application launches are out of scope.
+- Windows x64 build #1 succeeded in Unity Build Automation: 11 EditMode checks and one PlayMode test passed. The Windows archive was verified; the standalone executable has not been launched on Windows.
+- WebGL build #1 succeeded and was played in a separate test Chrome with WebGL 2. Both routes, the empty exit and return, NPC recovery, and technology unlock were verified. Ukrainian text and movement-arrow glyphs did not render in that browser build.
+- See the [verification record](superpowers/plans/2026-12-09-oq-016-first-playable-verification.md) for exact coverage and outstanding checks.
 
 ## Project Direction
 
@@ -63,7 +63,7 @@ For exact approved wording, proposal status, and open questions, use `docs/DECIS
 
 - Canonical branch: `main`.
 - PR #1 and PR #2 are merged.
-- The canonical main branch remains documentation-only; this local branch contains Tasks 1–3.
+- The canonical main branch remains documentation-only; the published first-playable branch contains Tasks 1–3.
 - Agents must inspect the actual repository branch/ref and PR state at the start of every session.
 - Do not rely on branch names, commit SHAs, or PR status stored in an older project-state snapshot.
 
@@ -149,12 +149,12 @@ Major unresolved areas include:
 
 ## Current Blockers / Dependencies
 
-- Unity import, test execution and player build require a supported, activated Unity Licensing Client.
-- A real Windows launch is required before accepting the player build. Until then this branch is a source-complete prototype, not a confirmed playable build.
+- The local cloud editor could not reach its licensing client. Unity Build Automation produced both builds, so that local failure is not a build or browser-playtest blocker.
+- Native Windows acceptance still requires running the existing executable on Windows. The WebGL playtest does not cover Windows or iOS.
 
 ## Next Recommended Task
 
-Open and run the current branch in licensed Unity 6000.3.30f1, then test the Windows player against the verification checklist.
+Fix missing Ukrainian and directional-arrow glyphs in the prototype HUD. Verify actual rendering and movement-button clicks in a fresh WebGL build; keep gameplay balance and art changes out of this task.
 
 ## Handoff Rule
 
